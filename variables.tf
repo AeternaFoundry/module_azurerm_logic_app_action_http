@@ -28,6 +28,14 @@ EOT
       action_result = string
     })))
   }))
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.logic_app_action_https : (
+        v.run_after == null || alltrue([for item in v.run_after : (contains(["Succeeded", "Failed", "Skipped", "TimedOut"], item.action_result))])
+      )
+    ])
+    error_message = "must be one of: Succeeded, Failed, Skipped, TimedOut"
+  }
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
