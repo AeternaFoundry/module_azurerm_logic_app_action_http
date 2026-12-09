@@ -16,5 +16,15 @@ resource "azurerm_logic_app_action_http" "logic_app_action_https" {
       action_result = run_after.value.action_result
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
